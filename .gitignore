@@ -1,0 +1,16 @@
+*.iml
+.gradle/
+local.properties
+/.idea/
+.DS_Store
+/build/
+*/build/
+captures/
+.externalNativeBuild/
+.cxx/
+app/schemas/
+# sing-box core binary — built in CI from official sources, never committed
+app/libs/libbox.aar
+*.jks
+*.keystore
+keystore.properties

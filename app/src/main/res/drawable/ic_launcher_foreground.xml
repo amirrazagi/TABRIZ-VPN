@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gold shield with navy bolt. 108x108 adaptive-icon canvas. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#E3B341"
+        android:pathData="M54,12 L86,25 L86,52 C86,73 72,88 54,97 C36,88 22,73 22,52 L22,25 Z" />
+    <path
+        android:fillColor="#060B18"
+        android:pathData="M59,28 L41,57 L51,57 L47,80 L68,48 L57,48 Z" />
+</vector>

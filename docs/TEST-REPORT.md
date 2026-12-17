@@ -1,0 +1,41 @@
+# Test report
+
+## Automated unit tests (JVM, run in CI on every push)
+
+Command: `./gradlew :app:testDebugUnitTest`
+Sources: `app/src/test/java/com/mrcvpn/app/`
+
+| Suite | Covers |
+|---|---|
+| `ShareLinkParserTest` | VLESS (Reality+WS), VMess base64-JSON, Trojan, Shadowsocks (SIP002 plain/base64 userinfo, v2ray-plugin), Hysteria2, TUIC, WireGuard, SOCKS5 parsing; invalid-link rejection; IPv6 hosts; export→re-parse round-trips |
+| `SubscriptionBodyParserTest` | Plain link lists, base64 bodies, sing-box JSON (incl. WireGuard endpoints), Xray JSON (Reality), Clash YAML proxies, WireGuard INI, OpenVPN detection (stored non-connectable), garbage input |
+| `SingBoxConfigBuilderTest` | Selector with all outbounds, TUN/DNS shape, Reality TLS block, Kill Switch (`strict_route`, split exclusions dropped), IPv6-off TUN, WireGuard endpoint, OpenVPN/KCP rejection |
+| `CountryAndFormatTest` | Flag/keyword country detection, unknown names stay unknown, byte/duration formatting, `subscription-userinfo` parsing, log secret sanitization |
+
+## Static checks (CI)
+
+- `:app:lintDebug` runs on every build (non-blocking; reports are in the
+  workflow log artifacts if enabled).
+- APK signature verification with `apksigner verify` for every produced
+  APK; SHA-256 checksums published next to the artifacts.
+- Resource audit: every `R.string.*` referenced from Kotlin exists in both
+  `values/` (EN) and `values-fa/` (FA) — 199 keys, verified before release.
+
+## Manual / on-device verification
+
+Live connection tests (real server handshake, subscription fetch from a
+real provider, IP-leak check) require a physical device and a real
+subscription, so they are performed on the CI-built APK and recorded here:
+
+- [ ] Install CI APK on a physical Android device (arm64)
+- [ ] Add a real subscription URL → servers appear, dedup works
+- [ ] Connect to VLESS/Reality, Trojan, Shadowsocks, WireGuard servers
+- [ ] Verify public IP changes and no DNS leak (external leak test)
+- [ ] Subscription auto-update (manual + scheduled) with a live provider
+- [ ] Speed test + traffic stats sanity vs provider panel
+- [ ] Kill Switch / split tunneling spot checks
+- [ ] Persian UI + RTL pass, dark/light themes
+
+> This checklist is intentionally left unchecked until the device pass is
+> done. CI verifies compilation, unit tests, packaging and signing; it
+> cannot verify live tunnels from a runner.

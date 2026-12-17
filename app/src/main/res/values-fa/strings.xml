@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MRC VPN</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">خانه</string>
+    <string name="nav_servers">سرورها</string>
+    <string name="nav_subscriptions">اشتراک‌ها</string>
+    <string name="nav_stats">آمار</string>
+    <string name="nav_settings">تنظیمات</string>
+    <string name="nav_speed">تست سرعت</string>
+    <string name="nav_configs">کانفیگ‌ها</string>
+    <string name="nav_about">درباره برنامه</string>
+    <string name="nav_logs">گزارش خطا</string>
+    <string name="nav_apps">برنامه‌ها</string>
+
+    <!-- Home -->
+    <string name="home_disconnected">متصل نیست</string>
+    <string name="home_connecting">در حال اتصال…</string>
+    <string name="home_connected">متصل است</string>
+    <string name="home_disconnecting">در حال قطع اتصال…</string>
+    <string name="home_error">خطا</string>
+    <string name="home_no_server">سروری انتخاب نشده است</string>
+    <string name="home_no_server_hint">ابتدا یک اشتراک (لینک ساب) یا کانفیگ اضافه کنید</string>
+    <string name="home_tap_to_connect">برای اتصال لمس کنید</string>
+    <string name="home_tap_to_disconnect">برای قطع اتصال لمس کنید</string>
+    <string name="home_uptime">مدت اتصال</string>
+    <string name="home_download">دانلود</string>
+    <string name="home_upload">آپلود</string>
+    <string name="home_session_traffic">ترافیک این اتصال</string>
+    <string name="home_current_ip">آی‌پی عمومی</string>
+    <string name="home_check_ip">بررسی آی‌پی من</string>
+    <string name="home_checking_ip">در حال بررسی…</string>
+    <string name="home_no_ip">—</string>
+    <string name="home_selected_server">سرور انتخاب‌شده</string>
+    <string name="home_retrying">تلاش مجدد… (%1$d/%2$d)</string>
+    <string name="home_fastest">سریع‌ترین سرور</string>
+    <string name="home_test_all">تست همه سرورها</string>
+
+    <!-- Common -->
+    <string name="common_add">افزودن</string>
+    <string name="common_cancel">انصراف</string>
+    <string name="common_save">ذخیره</string>
+    <string name="common_delete">حذف</string>
+    <string name="common_copy">کپی</string>
+    <string name="common_share">اشتراک‌گذاری</string>
+    <string name="common_search">جست‌وجو</string>
+    <string name="common_refresh">به‌روزرسانی</string>
+    <string name="common_retry">تلاش مجدد</string>
+    <string name="common_close">بستن</string>
+    <string name="common_confirm">تأیید</string>
+    <string name="common_loading">در حال بارگذاری…</string>
+    <string name="common_empty">هنوز چیزی اینجا نیست</string>
+    <string name="common_ms">%1$d میلی‌ثانیه</string>
+    <string name="common_unknown">نامشخص</string>
+    <string name="common_all">همه</string>
+    <string name="common_favorites">موردعلاقه‌ها</string>
+    <string name="common_mine">کانفیگ‌های من</string>
+    <string name="common_back">بازگشت</string>
+    <string name="common_select">انتخاب</string>
+    <string name="common_none">هیچ‌کدام</string>
+    <string name="common_yes">بله</string>
+    <string name="common_no">خیر</string>
+    <string name="common_seconds">ثانیه</string>
+
+    <!-- Servers -->
+    <string name="servers_search_hint">جست‌وجو بر اساس نام، کشور یا آدرس…</string>
+    <string name="servers_sort_ping">مرتب‌سازی: پینگ</string>
+    <string name="servers_sort_name">مرتب‌سازی: نام</string>
+    <string name="servers_last_used">آخرین سرور متصل‌شده</string>
+    <string name="servers_favorite_only">فقط موردعلاقه‌ها</string>
+    <string name="servers_no_match">سروری با این فیلترها یافت نشد</string>
+    <string name="servers_testing">در حال تست سرورها…</string>
+    <string name="servers_count">%1$d سرور</string>
+    <string name="servers_connect">اتصال</string>
+    <string name="servers_switch">تغییر سرور</string>
+    <string name="servers_ping_failed">بدون پاسخ</string>
+    <string name="servers_country_filter">کشور</string>
+    <string name="servers_protocol_filter">پروتکل</string>
+    <string name="servers_openvpn_note">پروفایل‌های OpenVPN شناسایی و ذخیره می‌شوند اما موتور OpenVPN در این نسخه وجود ندارد و فعلاً قابل اتصال نیستند.</string>
+
+    <!-- Subscriptions -->
+    <string name="subs_title">اشتراک‌ها</string>
+    <string name="subs_add">افزودن اشتراک</string>
+    <string name="subs_url_hint">https://example.com/subscribe/…</string>
+    <string name="subs_name_hint">نام (اختیاری)</string>
+    <string name="subs_paste">چسباندن از کلیپ‌بورد</string>
+    <string name="subs_empty">هنوز اشتراکی ندارید.\nبرای دریافت سرورها، اولین لینک اشتراک خود را اضافه کنید.</string>
+    <string name="subs_updated_at">آخرین به‌روزرسانی: %1$s</string>
+    <string name="subs_never_updated">هرگز به‌روزرسانی نشده</string>
+    <string name="subs_config_count">%1$d کانفیگ</string>
+    <string name="subs_update">به‌روزرسانی</string>
+    <string name="subs_updating">در حال به‌روزرسانی…</string>
+    <string name="subs_update_done">به‌روزرسانی انجام شد — %1$d کانفیگ</string>
+    <string name="subs_update_failed">به‌روزرسانی ناموفق بود: %1$s</string>
+    <string name="subs_deleted">اشتراک حذف شد</string>
+    <string name="subs_delete_confirm">این اشتراک و همه کانفیگ‌های آن حذف شود؟</string>
+    <string name="subs_rename">تغییر نام</string>
+    <string name="subs_usage">مصرف‌شده %1$s از %2$s</string>
+    <string name="subs_expire">انقضا: %1$s</string>
+    <string name="subs_auto_update">به‌روزرسانی خودکار</string>
+    <string name="subs_invalid_url">لطفاً یک لینک اشتراک معتبر وارد کنید</string>
+    <string name="subs_already_exists">این لینک اشتراک قبلاً اضافه شده است</string>
+    <string name="subs_clipboard_empty">کلیپ‌بورد خالی است یا لینکی در آن نیست</string>
+    <string name="subs_update_all">به‌روزرسانی همه</string>
+    <string name="subs_add_hint">لینک با HTTPS دریافت، روی همین دستگاه پردازش و به‌صورت رمزنگاری‌شده ذخیره می‌شود. هیچ اطلاعاتی به شخص ثالثی ارسال نمی‌شود.</string>
+
+    <!-- Configs -->
+    <string name="configs_title">کانفیگ‌ها</string>
+    <string name="configs_add_manual">افزودن با لینک</string>
+    <string name="configs_import_file">وارد کردن از فایل</string>
+    <string name="configs_paste_hint">لینک vless:// یا vmess:// یا trojan:// یا ss:// یا hysteria2:// یا tuic:// یا wireguard:// را اینجا بچسبانید…</string>
+    <string name="configs_added">کانفیگ اضافه شد</string>
+    <string name="configs_invalid_link">لینک کانفیگ نامعتبر یا پشتیبانی‌نشده: %1$s</string>
+    <string name="configs_delete_confirm">این کانفیگ حذف شود؟</string>
+    <string name="configs_copied">لینک کپی شد</string>
+    <string name="configs_empty">هنوز کانفیگی ندارید.\nیک اشتراک اضافه کنید یا لینک کانفیگ بچسبانید.</string>
+    <string name="configs_export_selected">خروجی گرفتن</string>
+    <string name="configs_qr_hint">در این نسخه، وارد کردن از طریق فایل و کلیپ‌بورد انجام می‌شود.</string>
+
+    <!-- Statistics -->
+    <string name="stats_title">آمار مصرف</string>
+    <string name="stats_total_download">مجموع دانلود</string>
+    <string name="stats_total_upload">مجموع آپلود</string>
+    <string name="stats_total_sessions">تعداد اتصال‌ها</string>
+    <string name="stats_total_time">مجموع زمان اتصال</string>
+    <string name="stats_traffic_7d">ترافیک — ۷ روز اخیر</string>
+    <string name="stats_no_sessions">هنوز اتصال تکمیل‌شده‌ای ثبت نشده است</string>
+    <string name="stats_reset">بازنشانی آمار</string>
+    <string name="stats_reset_confirm">همه آمارهای محلی ترافیک حذف شود؟</string>
+    <string name="stats_today">امروز</string>
+
+    <!-- Speed test -->
+    <string name="speed_title">تست سرعت</string>
+    <string name="speed_start">شروع تست</string>
+    <string name="speed_running">در حال تست…</string>
+    <string name="speed_download">دانلود</string>
+    <string name="speed_upload">آپلود</string>
+    <string name="speed_ping">پینگ</string>
+    <string name="speed_via_vpn">اندازه‌گیری از طریق تونل فعال VPN</string>
+    <string name="speed_direct">اندازه‌گیری روی اتصال مستقیم (VPN خاموش)</string>
+    <string name="speed_failed">تست ناموفق بود: %1$s</string>
+    <string name="speed_note">۵ مگابایت دانلود و ۲ مگابایت آپلود روی یک سرویس عمومی اندازه‌گیری (Cloudflare) انجام می‌شود. مصرف اینترنت محاسبه می‌شود.</string>
+    <string name="speed_mbps">Mb/s</string>
+
+    <!-- Settings -->
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_language">زبان</string>
+    <string name="settings_language_fa">فارسی</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_theme">تم</string>
+    <string name="settings_theme_system">سیستم</string>
+    <string name="settings_theme_dark">تیره</string>
+    <string name="settings_theme_light">روشن</string>
+    <string name="settings_section_network">شبکه</string>
+    <string name="settings_dns">سرور DNS</string>
+    <string name="settings_dns_custom">DNS دلخواه…</string>
+    <string name="settings_dns_strategy">استراتژی DNS</string>
+    <string name="settings_ipv6">IPv6</string>
+    <string name="settings_ipv6_hint">عبور ترافیک IPv6 از داخل تونل</string>
+    <string name="settings_mtu">MTU</string>
+    <string name="settings_mtu_hint">پیش‌فرض ۱۴۰۰ است. اگر اتصال کند یا قطع می‌شود، آن را کمتر کنید (۱۲۸۰ تا ۱۴۰۰).</string>
+    <string name="settings_section_connection">اتصال</string>
+    <string name="settings_kill_switch">Kill Switch</string>
+    <string name="settings_kill_switch_hint">همه برنامه‌ها را اجباراً از داخل تونل عبور می‌دهد (استثناهای Split Tunneling نادیده گرفته می‌شوند) و مسیریابی سخت‌گیرانه را فعال می‌کند تا هیچ ترافیکی بیرون از VPN نشت نکند.</string>
+    <string name="settings_auto_boot">اتصال خودکار هنگام روشن شدن گوشی</string>
+    <string name="settings_auto_boot_hint">پس از روشن شدن گوشی، VPN به‌صورت خودکار وصل شود</string>
+    <string name="settings_screen_off">قطع اتصال هنگام خاموش شدن صفحه</string>
+    <string name="settings_screen_off_hint">با خاموش شدن صفحه، اتصال قطع شود</string>
+    <string name="settings_auto_reconnect">اتصال مجدد خودکار</string>
+    <string name="settings_auto_reconnect_hint">در صورت قطعی، با فاصله زمانی افزایشی دوباره تلاش شود</string>
+    <string name="settings_section_split">Split Tunneling</string>
+    <string name="settings_split_mode">حالت</string>
+    <string name="settings_split_off">همه برنامه‌ها از VPN</string>
+    <string name="settings_split_exclude">مستثنا کردن برنامه‌های انتخاب‌شده</string>
+    <string name="settings_split_include">فقط برنامه‌های انتخاب‌شده از VPN</string>
+    <string name="settings_split_apps">انتخاب برنامه‌ها</string>
+    <string name="settings_split_count">%1$d برنامه انتخاب شده است</string>
+    <string name="settings_section_subs">اشتراک‌ها</string>
+    <string name="settings_auto_update_subs">به‌روزرسانی خودکار اشتراک‌ها</string>
+    <string name="settings_update_interval">بازه به‌روزرسانی</string>
+    <string name="settings_section_data">پشتیبان‌گیری</string>
+    <string name="settings_export">خروجی پشتیبان رمزنگاری‌شده</string>
+    <string name="settings_export_hint">همه اشتراک‌ها و کانفیگ‌ها با رمز عبوری که شما تعیین می‌کنید رمزنگاری می‌شوند (AES-GCM + PBKDF2).</string>
+    <string name="settings_import">وارد کردن پشتیبان</string>
+    <string name="settings_import_hint">بازیابی پشتیبان رمزنگاری‌شده‌ای که از همین برنامه خروجی گرفته شده است.</string>
+    <string name="settings_password">رمز عبور</string>
+    <string name="settings_password_repeat">تکرار رمز عبور</string>
+    <string name="settings_password_mismatch">رمزهای عبور یکسان نیستند</string>
+    <string name="settings_export_done">پشتیبان خروجی گرفته شد</string>
+    <string name="settings_import_done">پشتیبان وارد شد — %1$d کانفیگ</string>
+    <string name="settings_import_failed">وارد کردن ناموفق بود: %1$s</string>
+    <string name="settings_section_danger">بازنشانی</string>
+    <string name="settings_reset_all">بازنشانی همه تنظیمات</string>
+    <string name="settings_reset_confirm">همه تنظیمات به مقادیر پیش‌فرض برگردند؟ اشتراک‌ها و سرورهای شما حفظ می‌شوند.</string>
+    <string name="settings_reset_done">تنظیمات بازنشانی شد</string>
+    <string name="settings_log_level">سطح لاگ هسته</string>
+    <string name="settings_notifications_hint">اندروید هنگام فعال بودن VPN همیشه یک اعلان نشان می‌دهد — این الزام سیستم برای سرویس‌های Foreground مربوط به VPN است.</string>
+
+    <!-- App picker -->
+    <string name="apps_title">برنامه‌های Split Tunneling</string>
+    <string name="apps_search_hint">جست‌وجوی برنامه…</string>
+    <string name="apps_system_hint">برنامه‌های سیستمی به‌صورت پیش‌فرض پنهان هستند</string>
+    <string name="apps_loading">در حال بارگذاری برنامه‌های نصب‌شده…</string>
+
+    <!-- About / logs -->
+    <string name="about_title">درباره MRC VPN</string>
+    <string name="about_version">نسخه %1$s</string>
+    <string name="about_core">هسته: sing-box نسخه %1$s (libbox)</string>
+    <string name="about_desc">MRC VPN یک کلاینت VPN باز و حریم‌خصوصی‌محور برای اندروید است. همه مسیریابی روی خود دستگاه و توسط هسته sing-box انجام می‌شود؛ لینک‌های اشتراک و اطلاعات اتصال روی دستگاه رمزنگاری می‌شوند و هیچ‌جا ارسال نمی‌شوند.</string>
+    <string name="about_protocols">پروتکل‌های پشتیبانی‌شده: VLESS، VMess، Trojan، Shadowsocks، Hysteria2، TUIC، WireGuard، SOCKS5 و پراکسی‌های HTTP(S).</string>
+    <string name="about_openvpn">پروفایل‌های OpenVPN (با پسوند ovpn) قابل وارد کردن و ذخیره هستند اما موتور OpenVPN در این نسخه وجود ندارد و فعلاً قابل اتصال نیستند.</string>
+    <string name="about_source">سورس کد، راهنمای بیلد و یادداشت‌های نسخه در مخزن پروژه در دسترس است.</string>
+    <string name="logs_title">گزارش خطا و عیب‌یابی</string>
+    <string name="logs_empty">هنوز خط لاگی ثبت نشده است. اتصال VPN برقرار کنید یا اشتراکی را به‌روزرسانی کنید تا لاگ تولید شود.</string>
+    <string name="logs_copy">کپی گزارش</string>
+    <string name="logs_share">ارسال گزارش</string>
+    <string name="logs_cleared">لاگ‌ها پاک شدند</string>
+    <string name="logs_clear">پاک کردن لاگ‌ها</string>
+    <string name="logs_device">دستگاه: %1$s · اندروید %2$s · برنامه %3$s · هسته %4$s</string>
+    <string name="logs_note">خطوط لاگ هرگز شامل لینک اشتراک یا رمزهای اتصال نیستند — قبل از ذخیره، این اطلاعات پنهان (Redact) می‌شوند.</string>
+
+    <!-- VPN permission / errors -->
+    <string name="vpn_permission_title">اجازه اتصال VPN لازم است</string>
+    <string name="vpn_permission_body">اندروید برای ساخت تونل VPN به اجازه شما نیاز دارد. اتصال کاملاً روی همین دستگاه و توسط هسته sing-box برقرار می‌شود.</string>
+    <string name="vpn_permission_action">اجازه دادن</string>
+    <string name="vpn_no_server_error">سروری انتخاب نشده است. ابتدا اشتراک یا کانفیگ اضافه کنید.</string>
+    <string name="vpn_start_failed">راه‌اندازی VPN ناموفق بود: %1$s</string>
+    <string name="vpn_config_invalid">کانفیگ sing-box نامعتبر است: %1$s</string>
+    <string name="vpn_unsupported_protocol">این کانفیگ از پروتکلی استفاده می‌کند که هسته با آن اتصال برقرار نمی‌کند (%1$s).</string>
+    <string name="notif_channel_name">اتصال VPN</string>
+    <string name="notif_title_connected">‏MRC VPN متصل است</string>
+    <string name="notif_title_connecting">‏MRC VPN در حال اتصال…</string>
+    <string name="notif_disconnect">قطع اتصال</string>
+    <string name="notif_text">%1$s · ↓ %2$s/s · ↑ %3$s/s</string>
+    <string name="notif_text_plain">برای باز کردن MRC VPN لمس کنید</string>
+
+    <!-- Notifications (toasts) -->
+    <string name="toast_server_selected">سرور انتخاب شد: %1$s</string>
+    <string name="toast_now_connected">متصل شد به %1$s</string>
+    <string name="toast_now_disconnected">اتصال قطع شد</string>
+    <string name="toast_fastest_none">سرور قابل دسترسی پیدا نشد. اتصال اینترنت را بررسی و دوباره تلاش کنید.</string>
+    <string name="toast_test_done">تست پینگ برای %1$d سرور تمام شد</string>
+    <string name="toast_test_failed">تست پینگ ناموفق بود: %1$s</string>
+    <string name="toast_permission_denied">اجازه VPN داده نشد</string>
+    <string name="toast_boot_failed">اتصال خودکار هنگام روشن شدن ممکن نشد: %1$s</string>
+
+    <!-- Formats -->
+    <string name="format_never">هرگز</string>
+    <string name="format_hours">%1$d ساعت</string>
+    <string name="format_days">%1$d روز</string>
+    <string name="format_ms_value">%1$d میلی‌ثانیه</string>
+    <string name="dns_cloudflare">Cloudflare (1.1.1.1، DoH)</string>
+    <string name="dns_google">Google (8.8.8.8، DoH)</string>
+    <string name="dns_quad9">Quad9 (9.9.9.9، DoH)</string>
+    <string name="dns_shepan">شکن (178.22.122.100)</string>
+    <string name="dns_auto">خودکار (Resolver سیستم)</string>
+</resources>

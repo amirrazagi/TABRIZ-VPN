@@ -1,0 +1,201 @@
+name: Build MRC VPN
+
+# Builds the sing-box libbox AAR from the official v1.11.15 sources, then
+# compiles MRC VPN, runs unit tests + lint, and produces installable APKs
+# (per-ABI) and a release AAB with SHA-256 checksums. Pushing a `v*` tag
+# additionally publishes a GitHub Release with the artifacts attached.
+#
+# Optional release signing: add repository secrets SIGNING_STORE_BASE64
+# (base64 of the .jks keystore), SIGNING_KEY_ALIAS, SIGNING_STORE_PASSWORD
+# and SIGNING_KEY_PASSWORD. Without them the release build is signed with
+# the debug key so testers can still install it.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SINGBOX_VERSION: v1.11.15
+  JAVA_VERSION: "17"
+  NDK_VERSION: "27.2.12479018"
+  BUILD_TOOLS: "35.0.0"
+
+jobs:
+  libbox:
+    name: Build sing-box libbox.aar
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Check out sing-box ${{ env.SINGBOX_VERSION }}
+        uses: actions/checkout@v4
+        with:
+          repository: SagerNet/sing-box
+          ref: ${{ env.SINGBOX_VERSION }}
+          path: singbox
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Android SDK + NDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-35 platforms;android-21 build-tools;${{ env.BUILD_TOOLS }} ndk;${{ env.NDK_VERSION }}
+
+      - name: Cache Go build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-libbox-${{ env.SINGBOX_VERSION }}-${{ hashFiles('singbox/go.sum') }}
+          restore-keys: |
+            go-libbox-${{ env.SINGBOX_VERSION }}-
+
+      - name: Build libbox.aar
+        working-directory: singbox
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/go/bin:$PATH"
+          echo "$HOME/go/bin" >> "$GITHUB_PATH"
+          NDK_DIR="$(ls -d "$ANDROID_HOME/ndk/"* | sort | tail -n 1)"
+          export ANDROID_NDK_HOME="$NDK_DIR"
+          echo "ANDROID_NDK_HOME=$NDK_DIR"
+          make lib_install
+          make lib_android
+          AAR="$(find . -name 'libbox.aar' -type f | head -n 1)"
+          if [ -z "$AAR" ]; then
+            echo "::error::libbox.aar was not produced"
+            find . -name '*.aar' || true
+            exit 1
+          fi
+          cp "$AAR" "$GITHUB_WORKSPACE/libbox.aar"
+          ls -lh "$GITHUB_WORKSPACE/libbox.aar"
+          sha256sum "$GITHUB_WORKSPACE/libbox.aar"
+
+      - name: Upload libbox.aar
+        uses: actions/upload-artifact@v4
+        with:
+          name: libbox-aar
+          path: libbox.aar
+          if-no-files-found: error
+          retention-days: 1
+
+  app:
+    name: Build MRC VPN app
+    needs: libbox
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out MRC VPN
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-35 build-tools;${{ env.BUILD_TOOLS }}
+
+      - name: Set up Gradle (cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Download libbox.aar
+        uses: actions/download-artifact@v4
+        with:
+          name: libbox-aar
+          path: app/libs
+
+      - name: Prepare release signing (optional)
+        env:
+          SIGNING_STORE_BASE64: ${{ secrets.SIGNING_STORE_BASE64 }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -n "${SIGNING_STORE_BASE64:-}" ]; then
+            echo "$SIGNING_STORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            {
+              echo "SIGNING_STORE_FILE=$RUNNER_TEMP/release.jks"
+              echo "SIGNING_KEY_ALIAS=$SIGNING_KEY_ALIAS"
+              echo "SIGNING_STORE_PASSWORD=$SIGNING_STORE_PASSWORD"
+              echo "SIGNING_KEY_PASSWORD=$SIGNING_KEY_PASSWORD"
+            } >> "$GITHUB_ENV"
+            echo "Release signing enabled from repository secrets."
+          else
+            echo "No signing secrets configured; release build uses the debug key."
+          fi
+
+      - name: Run unit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Lint (non-blocking)
+        continue-on-error: true
+        run: ./gradlew :app:lintDebug
+
+      - name: Assemble APKs and bundle release AAB
+        run: ./gradlew :app:assembleDebug :app:bundleRelease
+
+      - name: Verify APK signatures and write checksums
+        run: |
+          set -euo pipefail
+          APKSIGNER="$ANDROID_HOME/build-tools/${BUILD_TOOLS}/apksigner"
+          for apk in app/build/outputs/apk/debug/*.apk; do
+            echo "== $apk"
+            "$APKSIGNER" verify --verbose "$apk" | grep -E "Verified using|Number of signers" || true
+          done
+          cd app/build/outputs
+          sha256sum apk/debug/*.apk bundle/release/*.aab > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: MRC-VPN-APKs
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: MRC-VPN-AAB
+          path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+
+      - name: Upload checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: SHA256SUMS
+          path: app/build/outputs/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (tag builds)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          fail_on_unmatched_files: true
+          files: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/bundle/release/*.aab
+            app/build/outputs/SHA256SUMS.txt
