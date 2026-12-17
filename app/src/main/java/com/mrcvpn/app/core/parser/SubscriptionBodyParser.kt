@@ -432,7 +432,7 @@ object SubscriptionBodyParser {
                     val colon = afterDash.indexOf(':')
                     if (colon > 0) {
                         putAt(indent + 2, afterDash.substring(0, colon).trim(),
-                            afterDash.substring(colon + 1).trim())
+                            cleanValue(afterDash.substring(colon + 1)))
                     }
                 }
                 continue

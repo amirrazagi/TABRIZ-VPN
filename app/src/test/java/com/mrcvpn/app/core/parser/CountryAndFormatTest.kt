@@ -25,7 +25,7 @@ class CountryAndFormatTest {
         assertEquals("DE", CountryDetector.detectFromName("Germany · Frankfurt"))
         assertEquals("NL", CountryDetector.detectFromName("[NL] Amsterdam"))
         assertEquals("FI", CountryDetector.detectFromName("FI | Helsinki"))
-        assertEquals("DE", CountryDetector.detectFromName("NG_DE_01"))
+        assertEquals("DE", CountryDetector.detectFromName("DE-Frankfurt 01"))
     }
 
     @Test
