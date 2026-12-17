@@ -1,5 +1,22 @@
 # Test report
 
+## v1.0.1 — subscription fetch hardening (2026-12-17)
+
+After a user report that subscription links imported nothing, the fetch
+path was hardened (CI run for the v1.0.1 tag):
+
+- User-Agent rotation (sing-box → ClashForWindows → Shadowrocket → MRC VPN):
+  many panels gate content by client identity and return an HTML challenge
+  for unknown agents.
+- Parser fallbacks: share links embedded in HTML/text pages and fully
+  URL-encoded bodies are now found (2 new unit tests, 34 total).
+- Forgiving URL normalization (quotes/brackets/line-wrapped pastes, missing
+  scheme), longer timeouts, gzip via OkHttp defaults.
+- Errors are now classified (network / HTTP code / empty / no-configs /
+  invalid URL / duplicate / too large) and shown as clear localized
+  messages; sanitized fetch diagnostics (host, HTTP code, body kind/size —
+  never the URL token) are written to the in-app error report.
+
 ## CI verification — 2026-12-17 ✅
 
 GitHub Actions run
