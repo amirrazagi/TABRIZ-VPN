@@ -26,9 +26,13 @@ object SubscriptionBodyParser {
         val trimmed = body.trim().trim('\uFEFF')
         if (trimmed.isEmpty()) return ParsedSubscription(emptyList())
 
-        // 1) JSON documents/arrays
+        // 1) JSON documents/arrays. Only an actual hit counts: a body that
+        // merely starts with '[' (e.g. WireGuard INI "[Interface]") can make
+        // org.json produce a spurious one-element array, which must not
+        // short-circuit the format detection below.
         if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-            parseJsonDocument(trimmed)?.let { return ParsedSubscription(it) }
+            val parsed = parseJsonDocument(trimmed)
+            if (!parsed.isNullOrEmpty()) return ParsedSubscription(parsed)
         }
 
         // 2) Clash YAML
@@ -65,7 +69,8 @@ object SubscriptionBodyParser {
     private fun parseDecoded(decoded: String, sourceName: String): List<ServerConfig> {
         val t = decoded.trim()
         if (t.startsWith("{") || t.startsWith("[")) {
-            parseJsonDocument(t)?.let { return it }
+            val parsed = parseJsonDocument(t)
+            if (!parsed.isNullOrEmpty()) return parsed
         }
         if (looksLikeClash(t)) return parseClashYaml(t)
         val lines = parseLinkLines(t)
