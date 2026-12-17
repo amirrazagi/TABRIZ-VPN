@@ -1,5 +1,26 @@
 # Test report
 
+## CI verification — 2026-12-17 ✅
+
+GitHub Actions run
+[#50022207707](https://github.com/amirrazagi/TABRIZ-VPN/actions/runs/50022207707)
+completed **successfully** end-to-end:
+
+- sing-box **v1.11.15** `libbox.aar` built from official sources via gomobile
+  (41,982,071 bytes) and SHA-256 recorded.
+- **32/32 unit tests passed** (`:app:testDebugUnitTest`).
+- `:app:lintDebug` executed (non-blocking reports only).
+- `:app:assembleDebug` + `:app:bundleRelease` succeeded; every APK verified
+  with `apksigner verify`. Artifacts: `MRC-VPN-APKs` (89,110,472 bytes,
+  arm64-v8a / armeabi-v7a / x86_64), `MRC-VPN-AAB` (45,437,529 bytes),
+  `SHA256SUMS.txt`.
+- A `v1.0.0` tag publishes the same files as a GitHub Release.
+
+Getting here took several fix iterations driven by CI annotations: build
+script Kotlin DSL, aapt2 font-resource rules, parser nullability/destructure
+bugs, missing imports hidden behind the 10-annotation cap, and a format
+detection bug where a WireGuard INI body was misdetected as a JSON array.
+
 ## Automated unit tests (JVM, run in CI on every push)
 
 Command: `./gradlew :app:testDebugUnitTest`
