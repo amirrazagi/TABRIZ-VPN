@@ -179,7 +179,7 @@ fun LogsScreen(
                     state = listState,
                     modifier = Modifier.fillMaxSize().padding(10.dp),
                 ) {
-                    items(logs, key = { "${it.timeMs}-${it.hashCode()}" }) { line ->
+                    itemsIndexed(logs, key = { index, _ -> index.toString() }) { _, line ->
                         Text(
                             text = "[${timeLabel(line.timeMs)}] [${line.source}] ${line.message}",
                             fontFamily = FontFamily.Monospace,

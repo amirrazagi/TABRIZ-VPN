@@ -408,12 +408,13 @@ fun HomeScreen(
                     Modifier.fillMaxWidth().padding(vertical = 16.dp, horizontal = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
+                    val connectedAt = vpnState.connectedAtMs
                     StatCell(
                         label = stringResource(R.string.home_uptime),
-                        value = if (vpnState.connectedAtMs != null &&
+                        value = if (connectedAt != null &&
                             vpnState.status == VpnStatus.CONNECTED
                         ) {
-                            FormatUtils.durationHms(nowMs - vpnState.connectedAtMs)
+                            FormatUtils.durationHms(nowMs - connectedAt)
                         } else {
                             "00:00"
                         },
@@ -603,7 +604,7 @@ fun HomeScreen(
 }
 
 private fun Modifier.clickableRetry(onClick: () -> Unit): Modifier =
-    this.then(androidx.compose.foundation.clickable(onClick = onClick))
+    this.clickable(onClick = onClick)
 
 private fun countryNameSuffix(code: String?): String {
     if (code.isNullOrBlank()) return ""
