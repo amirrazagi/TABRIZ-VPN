@@ -492,9 +492,9 @@ object ShareLinkParser {
     private fun splitLink(link: String): Triple<String, Map<String, String>, String?>? {
         val rest = link.removePrefixScheme()
         val (main, fragment) = splitFragment(rest)
-        val noQuery = main.first.substringBefore("?")
-        val query = parseQuery(main.first.substringAfter("?", "").takeIf { main.first.contains("?") })
-        return Triple(noQuery, query, fragment.second?.let { urlDecode(it) })
+        val noQuery = main.substringBefore("?")
+        val query = parseQuery(main.substringAfter("?", "").takeIf { main.contains("?") })
+        return Triple(noQuery, query, fragment?.let { urlDecode(it) })
     }
 
     private fun splitFragment(rest: String): Pair<String, String?> {
