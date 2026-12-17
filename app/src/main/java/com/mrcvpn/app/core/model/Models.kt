@@ -139,7 +139,7 @@ data class ServerConfig(
                 ServerProtocol.HYSTERIA2, ServerProtocol.TROJAN -> password.orEmpty()
                 else -> uuid.orEmpty()
             }
-            return "${protocol.wire.name}|${server.lowercase()}|$port|" +
+            return "${protocol.name}|${server.lowercase()}|$port|" +
                 credential.hashCode().toString() + "|" + network.wireName
         }
 }

@@ -155,11 +155,11 @@ object ShareLinkParser {
     // ------------------------------------------------------------ Shadowsocks
     private fun parseShadowsocks(link: String): ServerConfig? {
         var rest = link.removePrefixScheme()
-        val (fragment, _) = splitFragment(rest)
-        rest = fragment.first
+        val (withoutFragment, fragName) = splitFragment(rest)
+        rest = withoutFragment
         val query = parseQuery(rest.substringAfter("?", "").takeIf { rest.contains("?") })
         val main = rest.substringBefore("?")
-        val name = fragment.second
+        val name = fragName
 
         val authority: String
         var method: String? = null
