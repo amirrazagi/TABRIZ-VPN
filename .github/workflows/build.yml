@@ -148,14 +148,47 @@ jobs:
       - name: Run unit tests
         run: |
           chmod +x gradlew
-          ./gradlew :app:testDebugUnitTest --stacktrace
+          set +e
+          ./gradlew :app:testDebugUnitTest --stacktrace 2>&1 | tee /tmp/gradle-test.log
+          STATUS=${PIPESTATUS[0]}
+          if [ "$STATUS" -ne 0 ]; then
+            echo "### Gradle test failure" >> "$GITHUB_STEP_SUMMARY"
+            {
+              echo '```'
+              grep -E "^e: |^w: .*error|FAILED|What went wrong|Execution failed|error:" /tmp/gradle-test.log | head -80
+              echo '--- test failure messages ---'
+              grep -h 'message=' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | head -30
+              echo '--- tail ---'
+              tail -40 /tmp/gradle-test.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY" || true
+            grep -E "^e: " /tmp/gradle-test.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E "FAILED|What went wrong" /tmp/gradle-test.log | head -10 | while IFS= read -r line; do echo "::error::$line"; done
+          fi
+          exit "$STATUS"
 
       - name: Lint (non-blocking)
         continue-on-error: true
         run: ./gradlew :app:lintDebug
 
       - name: Assemble APKs and bundle release AAB
-        run: ./gradlew :app:assembleDebug :app:bundleRelease
+        run: |
+          set +e
+          ./gradlew :app:assembleDebug :app:bundleRelease --stacktrace 2>&1 | tee /tmp/gradle-build.log
+          STATUS=${PIPESTATUS[0]}
+          if [ "$STATUS" -ne 0 ]; then
+            echo "### Gradle assemble failure" >> "$GITHUB_STEP_SUMMARY"
+            {
+              echo '```'
+              grep -E "^e: |FAILED|What went wrong|Execution failed|error:" /tmp/gradle-build.log | head -80
+              echo '--- tail ---'
+              tail -40 /tmp/gradle-build.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY" || true
+            grep -E "^e: " /tmp/gradle-build.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E "FAILED|What went wrong" /tmp/gradle-build.log | head -10 | while IFS= read -r line; do echo "::error::$line"; done
+          fi
+          exit "$STATUS"
 
       - name: Verify APK signatures and write checksums
         run: |
