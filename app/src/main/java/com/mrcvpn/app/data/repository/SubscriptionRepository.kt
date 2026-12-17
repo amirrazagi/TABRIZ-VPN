@@ -100,9 +100,9 @@ class SubscriptionRepository(
      */
     suspend fun updateById(id: Long): Int {
         val entity = withContext(Dispatchers.IO) { dao.getById(id) }
-            ?: throw SubscriptionException("Subscription not found.")
+            ?: throw SubscriptionException(SubscriptionErrorKind.NETWORK, "Subscription not found.")
         val url = crypto.decrypt(entity.urlEnc)
-            ?: throw SubscriptionException("Stored subscription URL could not be decrypted.")
+            ?: throw SubscriptionException(SubscriptionErrorKind.INVALID_URL, "Stored subscription URL could not be decrypted.")
         val parsed = fetchAndParse(url, entity.name)
         val oldServers = serverRepository.getBySubscription(id)
         val inserted = replaceConfigsFor(id, parsed, preserveFrom = oldServers)
