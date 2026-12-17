@@ -3,7 +3,11 @@ package com.mrcvpn.app.vpn
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
+import com.mrcvpn.app.core.model.ServerConfig
 import com.mrcvpn.app.core.model.VpnStatus
+import com.mrcvpn.app.core.network.PingTester
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 
 /**
  * Tiny facade used by the UI layer to talk to [MrcVpnService]. The actual

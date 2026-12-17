@@ -162,7 +162,8 @@ jobs:
               tail -40 /tmp/gradle-test.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY" || true
-            grep -E "^e: " /tmp/gradle-test.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E "^e: " /tmp/gradle-test.log | grep -E "/core/|/data/|/di/|/vpn/|/work/" | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E "^e: " /tmp/gradle-test.log | grep -vE "/core/|/data/|/di/|/vpn/|/work/" | head -40 | while IFS= read -r line; do echo "::error::$line"; done
             grep -iE "error:|FAILED|What went wrong|Caused by:" /tmp/gradle-test.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
             grep -A 20 "What went wrong:" /tmp/gradle-test.log | head -25 | while IFS= read -r line; do echo "::error::$line"; done
           fi
@@ -186,7 +187,8 @@ jobs:
               tail -40 /tmp/gradle-build.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY" || true
-            grep -E "^e: " /tmp/gradle-build.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E "^e: " /tmp/gradle-build.log | grep -E "/core/|/data/|/di/|/vpn/|/work/" | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E "^e: " /tmp/gradle-build.log | grep -vE "/core/|/data/|/di/|/vpn/|/work/" | head -40 | while IFS= read -r line; do echo "::error::$line"; done
             grep -E "FAILED|What went wrong" /tmp/gradle-build.log | head -10 | while IFS= read -r line; do echo "::error::$line"; done
           fi
           exit "$STATUS"

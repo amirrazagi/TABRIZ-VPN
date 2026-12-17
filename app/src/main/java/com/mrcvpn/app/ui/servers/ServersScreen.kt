@@ -101,6 +101,15 @@ class ServersViewModel(
     val settings = settingsRepository.settings
     val vpnState = VpnStateBus.state
 
+    @Volatile
+    private var latestSettings: AppSettings? = null
+
+    init {
+        viewModelScope.launch {
+            settingsRepository.settings.collect { latestSettings = it }
+        }
+    }
+
     private val _filters = MutableStateFlow(ServerFilterState())
     val filters: StateFlow<ServerFilterState> = _filters
 
