@@ -57,6 +57,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mrcvpn.app.R
 import com.mrcvpn.app.core.model.Subscription
 import com.mrcvpn.app.core.util.FormatUtils
+import com.mrcvpn.app.data.repository.SubscriptionErrorKind
 import com.mrcvpn.app.data.repository.SubscriptionException
 import com.mrcvpn.app.data.repository.SubscriptionRepository
 import com.mrcvpn.app.ui.components.ConfirmDialog
@@ -170,7 +171,7 @@ fun SubscriptionsScreen(
                                     toast(context.getString(R.string.subs_update_done, count))
                                 }
                                 .onFailure { error ->
-                                    toast(context.getString(R.string.subs_update_failed, error.message ?: ""))
+                                    toast(subscriptionErrorText(context, error))
                                 }
                             adding = false
                         }
@@ -244,12 +245,7 @@ fun SubscriptionsScreen(
                                     nameText = ""
                                 }
                                 .onFailure { error ->
-                                    toast(
-                                        context.getString(
-                                            R.string.subs_update_failed,
-                                            error.message ?: error.javaClass.simpleName,
-                                        )
-                                    )
+                                    toast(subscriptionErrorText(context, error))
                                 }
                             adding = false
                         }
@@ -295,12 +291,7 @@ fun SubscriptionsScreen(
                                         toast(context.getString(R.string.subs_update_done, count))
                                     }
                                     .onFailure { error ->
-                                        toast(
-                                            context.getString(
-                                                R.string.subs_update_failed,
-                                                error.message ?: error.javaClass.simpleName,
-                                            )
-                                        )
+                                        toast(subscriptionErrorText(context, error))
                                     }
                             }
                         },
@@ -473,3 +464,17 @@ private fun clipboardText(context: Context): String? {
     return clip.getItemAt(0).coerceToText(context)?.toString()
 }
 
+/** Maps repository failures to clear, localized user-facing messages. */
+private fun subscriptionErrorText(context: android.content.Context, error: Throwable): String {
+    val ex = error as? SubscriptionException
+        ?: return error.message ?: error.javaClass.simpleName
+    return when (ex.kind) {
+        SubscriptionErrorKind.NETWORK -> context.getString(R.string.subs_err_network)
+        SubscriptionErrorKind.HTTP -> context.getString(R.string.subs_err_http, ex.httpCode ?: 0)
+        SubscriptionErrorKind.NO_CONFIGS -> context.getString(R.string.subs_err_no_configs)
+        SubscriptionErrorKind.INVALID_URL -> context.getString(R.string.subs_err_invalid_url)
+        SubscriptionErrorKind.DUPLICATE -> context.getString(R.string.subs_err_duplicate)
+        SubscriptionErrorKind.TOO_LARGE -> context.getString(R.string.subs_err_too_large)
+        SubscriptionErrorKind.EMPTY_BODY -> context.getString(R.string.subs_err_empty)
+    }
+}

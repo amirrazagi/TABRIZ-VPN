@@ -8,6 +8,7 @@ import com.mrcvpn.app.core.parser.SubscriptionBodyParser
 import com.mrcvpn.app.core.util.FormatUtils
 import com.mrcvpn.app.data.db.SubscriptionDao
 import com.mrcvpn.app.data.db.SubscriptionEntity
+import com.mrcvpn.app.vpn.VpnStateBus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -18,8 +19,16 @@ import java.io.IOException
 import java.net.URI
 import java.util.concurrent.TimeUnit
 
-class SubscriptionException(message: String, cause: Throwable? = null) :
-    Exception(message, cause)
+enum class SubscriptionErrorKind {
+    NETWORK, HTTP, EMPTY_BODY, NO_CONFIGS, INVALID_URL, DUPLICATE, TOO_LARGE
+}
+
+class SubscriptionException(
+    val kind: SubscriptionErrorKind = SubscriptionErrorKind.NETWORK,
+    message: String,
+    cause: Throwable? = null,
+    val httpCode: Int? = null,
+) : Exception(message, cause)
 
 class SubscriptionRepository(
     private val dao: SubscriptionDao,
@@ -57,7 +66,7 @@ class SubscriptionRepository(
         val existing = withContext(Dispatchers.IO) { dao.getAllOnce() }
         val duplicate = existing.any { crypto.decrypt(it.urlEnc) == url }
         if (duplicate) {
-            throw SubscriptionException("This subscription URL was added already.")
+            throw SubscriptionException(SubscriptionErrorKind.DUPLICATE, "This subscription URL was added already.")
         }
         val displayName = nameHint?.trim()?.takeIf { it.isNotEmpty() }
             ?: defaultNameFor(url)
@@ -219,36 +228,87 @@ class SubscriptionRepository(
         }
     }
 
-    private fun fetchAndParse(url: String, sourceName: String): ParsedSubscription =
-        fetchWithRedirects(url, sourceName)
+    private fun fetchAndParse(url: String, sourceName: String): ParsedSubscription {
+        val host = runCatching { URI(url).host }.getOrNull() ?: "?"
+        var lastError: SubscriptionException? = null
+        USER_AGENTS.forEachIndexed { index, ua ->
+            try {
+                val parsed = fetchOnce(url, sourceName, ua)
+                VpnStateBus.log(
+                    "SUB",
+                    "fetch host=$host ua#${index + 1} ok bytes~${parsed.configs.size}cfgs"
+                )
+                return parsed
+            } catch (e: SubscriptionException) {
+                lastError = e
+                VpnStateBus.log(
+                    "SUB",
+                    "fetch host=$host ua#${index + 1} failed kind=${e.kind} http=${e.httpCode ?: 0}"
+                )
+            }
+        }
+        throw lastError
+            ?: SubscriptionException(SubscriptionErrorKind.NETWORK, "Network error while fetching the subscription.")
+    }
 
-    private fun fetchWithRedirects(url: String, sourceName: String): ParsedSubscription {
+    private fun fetchOnce(url: String, sourceName: String, userAgent: String): ParsedSubscription {
         val request = Request.Builder()
             .url(url)
-            .header("User-Agent", "MRCVPN/1.0 (sing-box compatible)")
+            .header("User-Agent", userAgent)
             .header("Accept", "*/*")
-            .header("Accept-Encoding", "identity")
             .build()
         val response = try {
             httpClient.newCall(request).execute()
         } catch (e: IOException) {
-            throw SubscriptionException("Network error while fetching the subscription.", e)
+            throw SubscriptionException(
+                SubscriptionErrorKind.NETWORK,
+                "Network error while fetching the subscription.", e
+            )
         }
         response.use { resp ->
             if (!resp.isSuccessful) {
-                throw SubscriptionException("Subscription server returned HTTP ${resp.code}.")
+                throw SubscriptionException(
+                    SubscriptionErrorKind.HTTP,
+                    "Subscription server returned HTTP ${resp.code}.",
+                    httpCode = resp.code,
+                )
+            }
+            val contentType = resp.header("Content-Type")?.substringBefore(';')?.trim()
+            val declaredLength = resp.body?.contentLength() ?: -1L
+            if (declaredLength > MAX_BODY_BYTES) {
+                throw SubscriptionException(
+                    SubscriptionErrorKind.TOO_LARGE,
+                    "Subscription response is too large."
+                )
             }
             val userInfo = runCatching {
                 FormatUtils.parseUserInfo(resp.header("subscription-userinfo"))
             }.getOrNull()
-            val body = resp.body?.string()
-                ?: throw SubscriptionException("Subscription response was empty.")
+            val body = resp.body?.bytes()?.toString(Charsets.UTF_8)
+                ?: throw SubscriptionException(
+                    SubscriptionErrorKind.EMPTY_BODY,
+                    "Subscription response was empty."
+                )
+            if (body.isBlank()) {
+                throw SubscriptionException(
+                    SubscriptionErrorKind.EMPTY_BODY,
+                    "Subscription response was empty."
+                )
+            }
             if (body.length > MAX_BODY_BYTES) {
-                throw SubscriptionException("Subscription response is too large.")
+                throw SubscriptionException(
+                    SubscriptionErrorKind.TOO_LARGE,
+                    "Subscription response is too large."
+                )
             }
             val parsed = SubscriptionBodyParser.parse(body, sourceName)
             if (parsed.configs.isEmpty()) {
+                VpnStateBus.log(
+                    "SUB",
+                    "unparsable body type=${contentType ?: "?"} kind=${describeBody(body)} bytes=${body.length}"
+                )
                 throw SubscriptionException(
+                    SubscriptionErrorKind.NO_CONFIGS,
                     "No configurations could be parsed from the subscription response."
                 )
             }
@@ -256,18 +316,43 @@ class SubscriptionRepository(
         }
     }
 
+    /** Coarse, secret-free classification of an unparsable response body. */
+    private fun describeBody(body: String): String {
+        val t = body.trimStart()
+        return when {
+            t.startsWith("<") -> "HTML"
+            t.startsWith("{") || t.startsWith("[") -> "JSON-like"
+            t.contains("://") -> "text-with-links"
+            else -> "text"
+        }
+    }
+
     private fun validateUrl(raw: String): String {
-        val trimmed = raw.trim()
-        val uri = runCatching { URI(trimmed) }.getOrNull()
-            ?: throw SubscriptionException("Invalid URL.")
+        // Be forgiving about copy/paste accidents: surrounding quotes or
+        // brackets, and line-wrapped pastes (whitespace inside a URL is
+        // never significant).
+        var cleaned = raw.trim().trim('"', '\'', '<', '>', '`', '(', ')')
+        cleaned = cleaned.replace(Regex("\\s+"), "")
+        if (cleaned.isEmpty()) {
+            throw SubscriptionException(SubscriptionErrorKind.INVALID_URL, "Invalid URL.")
+        }
+        if (!cleaned.contains("://")) cleaned = "https://$cleaned"
+        val uri = runCatching { URI(cleaned) }.getOrNull()
+            ?: throw SubscriptionException(SubscriptionErrorKind.INVALID_URL, "Invalid URL.")
         val scheme = uri.scheme?.lowercase()
         if (scheme != "https" && scheme != "http") {
-            throw SubscriptionException("Only http/https subscription URLs are supported.")
+            throw SubscriptionException(
+                SubscriptionErrorKind.INVALID_URL,
+                "Only http/https subscription URLs are supported."
+            )
         }
         if (uri.host.isNullOrBlank()) {
-            throw SubscriptionException("Subscription URL has no host.")
+            throw SubscriptionException(
+                SubscriptionErrorKind.INVALID_URL,
+                "Subscription URL has no host."
+            )
         }
-        return trimmed
+        return cleaned
     }
 
     private fun defaultNameFor(url: String): String {
@@ -297,11 +382,22 @@ class SubscriptionRepository(
     companion object {
         private const val MAX_BODY_BYTES = 10 * 1024 * 1024
 
+        // Many subscription panels serve (or block) content based on the
+        // User-Agent: known VPN clients are recognized, unknown ones may
+        // get an HTML challenge page instead of the raw subscription.
+        // We therefore try a few well-known client identities in order.
+        private val USER_AGENTS = listOf(
+            "sing-box/1.11.15",
+            "ClashforWindows/0.20.39",
+            "shadowrocket/2.2.0",
+            "MRCVPN/1.0.1 (sing-box compatible)",
+        )
+
         fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(45, TimeUnit.SECONDS)
             .writeTimeout(15, TimeUnit.SECONDS)
-            .callTimeout(30, TimeUnit.SECONDS)
+            .callTimeout(75, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
             .retryOnConnectionFailure(true)

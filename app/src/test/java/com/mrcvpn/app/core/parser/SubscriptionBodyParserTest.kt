@@ -175,6 +175,28 @@ class SubscriptionBodyParserTest {
     }
 
     @Test
+    fun htmlEmbeddedLinks() {
+        val body = """
+            <html><body>
+            <a href="vless://11111111-2222-3333-4444-555555555555@de.example.com:443?security=tls&type=tcp#Embedded">connect</a>
+            <p>trojan://pw@tr.example.com:443#Second</p>
+            </body></html>
+        """.trimIndent()
+        val parsed = SubscriptionBodyParser.parse(body, "Web")
+        assertEquals(2, parsed.configs.size)
+        assertEquals("Embedded", parsed.configs.first().name)
+    }
+
+    @Test
+    fun urlEncodedBody() {
+        val link = "vless://11111111-2222-3333-4444-555555555555@de.example.com:443?security=tls&type=tcp#Enc"
+        val encoded = java.net.URLEncoder.encode(link, "UTF-8")
+        val parsed = SubscriptionBodyParser.parse(encoded, "Enc")
+        assertEquals(1, parsed.configs.size)
+        assertEquals(ServerProtocol.VLESS, parsed.configs.first().protocol)
+    }
+
+    @Test
     fun garbageReturnsEmpty() {
         assertTrue(SubscriptionBodyParser.parse("hello world", "G").configs.isEmpty())
         assertTrue(SubscriptionBodyParser.parse("", "E").configs.isEmpty())

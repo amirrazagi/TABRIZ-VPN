@@ -255,4 +255,11 @@
     <string name="dns_quad9">Quad9 (9.9.9.9، DoH)</string>
     <string name="dns_shepan">شکن (178.22.122.100)</string>
     <string name="dns_auto">خودکار (Resolver سیستم)</string>
+    <string name="subs_err_network">خطای شبکه. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="subs_err_http">سرور با کد HTTP %1$d پاسخ داد. لینک ممکن است منقضی یا مسدود باشد.</string>
+    <string name="subs_err_no_configs">داده دریافت شد اما کانفیگی پیدا نشد. لینک را در مرورگر باز کنید تا مطمئن شوید لینک اشتراک واقعی است، سپس دوباره تلاش کنید.</string>
+    <string name="subs_err_invalid_url">لینک نامعتبر است. لینک کامل اشتراک (که با http شروع می‌شود) را وارد کنید.</string>
+    <string name="subs_err_duplicate">این اشتراک قبلاً اضافه شده است.</string>
+    <string name="subs_err_too_large">پاسخ اشتراک بیش از حد بزرگ است.</string>
+    <string name="subs_err_empty">سرور اشتراک داده خالی برگرداند.</string>
 </resources>

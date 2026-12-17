@@ -255,4 +255,11 @@
     <string name="dns_quad9">Quad9 (9.9.9.9, DoH)</string>
     <string name="dns_shepan">Shecan (178.22.122.100)</string>
     <string name="dns_auto">Automatic (local resolver)</string>
+    <string name="subs_err_network">Network error. Check your internet connection and try again.</string>
+    <string name="subs_err_http">Server returned HTTP %1$d. The link may be expired or blocked.</string>
+    <string name="subs_err_no_configs">Data was downloaded but no configurations were found. Open the link in a browser to verify it is a real subscription, then try again.</string>
+    <string name="subs_err_invalid_url">Invalid link. Paste the full subscription URL (starting with http).</string>
+    <string name="subs_err_duplicate">This subscription was already added.</string>
+    <string name="subs_err_too_large">Subscription response is too large.</string>
+    <string name="subs_err_empty">The subscription server returned empty data.</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.mrcvpn.app.core.parser
 
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 import com.mrcvpn.app.core.model.ParsedSubscription
 import com.mrcvpn.app.core.model.ServerConfig
 import com.mrcvpn.app.core.model.ServerProtocol
@@ -55,6 +57,23 @@ object SubscriptionBodyParser {
         val plain = parseLinkLines(trimmed)
         if (plain.isNotEmpty()) return ParsedSubscription(plain)
 
+        // 5b) Share links embedded in surrounding text/HTML (some providers
+        // return a small web page that embeds the links instead of raw text)
+        val embedded = extractEmbeddedLinks(trimmed)
+        if (embedded.isNotEmpty()) return ParsedSubscription(embedded)
+
+        // 5c) Fully URL-encoded payload
+        if (trimmed.contains("%3A", ignoreCase = true)) {
+            val decoded = runCatching {
+                URLDecoder.decode(trimmed, StandardCharsets.UTF_8.name())
+            }.getOrNull()
+            if (decoded != null && decoded != trimmed) {
+                val fromEncoded = parseLinkLines(decoded)
+                    .ifEmpty { extractEmbeddedLinks(decoded) }
+                if (fromEncoded.isNotEmpty()) return ParsedSubscription(fromEncoded)
+            }
+        }
+
         // 6) Base64 payload that itself is links / JSON / YAML
         val decoded = ShareLinkParser.b64DecodeToString(
             trimmed.replace(Regex("\\s"), "")
@@ -91,6 +110,22 @@ object SubscriptionBodyParser {
             }
         }
         return result
+    }
+
+    private val embeddedLinkRegex = Regex(
+        """(?:vless|vmess|trojan|ss|ssr|hysteria2|hysteria|hy2|tuic|wireguard|wg|socks5|socks|https?)://[^\s"'<>]+"""
+    )
+
+    /** Finds share links anywhere inside a larger text/HTML document. */
+    private fun extractEmbeddedLinks(text: String): List<ServerConfig> {
+        val out = mutableListOf<ServerConfig>()
+        val seen = mutableSetOf<String>()
+        for (match in embeddedLinkRegex.findAll(text)) {
+            val link = match.value.trimEnd(',', ';')
+            if (link.length < 10 || !seen.add(link)) continue
+            ShareLinkParser.parseOne(link)?.let { out += it }
+        }
+        return out
     }
 
     // -------------------------------------------------------------------- JSON
