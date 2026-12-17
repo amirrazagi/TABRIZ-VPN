@@ -522,12 +522,12 @@ object ShareLinkParser {
     }
 
     /** Splits `userInfo@host:port` at the LAST '@' (passwords may contain encoded @). */
-    private fun splitAuthority(authority: String): Pair<String?, String>? {
+    private fun splitAuthority(authority: String): Pair<String, String> {
         val at = authority.lastIndexOf('@')
         return if (at >= 0) {
             authority.substring(0, at) to authority.substring(at + 1)
         } else {
-            null to authority
+            "" to authority
         }
     }
 
